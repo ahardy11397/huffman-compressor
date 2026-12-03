@@ -2,7 +2,7 @@
   "lockfile_version": 1,
   "entries": {
     "tests/meme/json_test.meme": {
-      "source_sha256": "fa93e51aa288c4bbf7b29bcff97503fa48fa81976be4f2e7e683cfaff0c6ca5f",
+      "source_sha256": "4cff748575abe7f15741686b130e8d722210b36e70720bf38a6387ed779f25f8",
       "provider": "heuristic",
       "resolutions": {},
       "pending_ambiguities": [],
@@ -1637,6 +1637,67 @@
               },
               "source_line": 120,
               "source_text": "format value of z with 4 decimals == \"0.0000\""
+            }
+          ],
+          "source_line": 112
+        },
+        {
+          "op": "test_block_stmt",
+          "name": "oversized_original_length_rejected",
+          "body": [
+            {
+              "op": "create_directory",
+              "path": {
+                "expr_type": "literal",
+                "value": "tests/tmp",
+                "data_type": "String"
+              },
+              "source_line": 123
+            },
+            {
+              "op": "var_decl",
+              "name": "bad_doc",
+              "var_type": "String",
+              "value": {
+                "expr_type": "literal",
+                "value": "{\"table\": [{\"ch\": 97, \"code\": \"0\"}], \"bits\": \"0\", \"original_length\": 99999999999999999999999999}",
+                "data_type": "String"
+              },
+              "source_line": 124
+            },
+            {
+              "op": "var_decl",
+              "name": "back",
+              "var_type": "Optional<String>",
+              "value": {
+                "expr_type": "call",
+                "func_name": "decompress_from_json",
+                "args": [
+                  {
+                    "expr_type": "var_ref",
+                    "name": "bad_doc"
+                  },
+                  {
+                    "expr_type": "literal",
+                    "value": "tests/tmp/json_test_huge_len.tmp",
+                    "data_type": "String"
+                  }
+                ]
+              },
+              "source_line": 125
+            },
+            {
+              "op": "assert_stmt",
+              "condition": {
+                "expr_type": "optional_is_nothing",
+                "target": {
+                  "expr_type": "var_ref",
+                  "name": "back"
+                },
+                "negated": false
+              },
+              "source_line": 126,
+              "source_text": "back is nothing"
             },
             {
               "op": "var_decl",
@@ -1663,7 +1724,7 @@
                   }
                 ]
               },
-              "source_line": 121
+              "source_line": 127
             },
             {
               "op": "assert_stmt",
@@ -1675,7 +1736,7 @@
                 },
                 "negated": true
               },
-              "source_line": 122,
+              "source_line": 128,
               "source_text": "one is not nothing"
             },
             {
@@ -1704,11 +1765,11 @@
                   "data_type": "String"
                 }
               },
-              "source_line": 123,
+              "source_line": 129,
               "source_text": "format value of one with 4 decimals == \"1.0000\""
             }
           ],
-          "source_line": 112
+          "source_line": 122
         },
         {
           "op": "test_block_stmt",
@@ -1721,7 +1782,7 @@
                 "value": "tests/tmp",
                 "data_type": "String"
               },
-              "source_line": 126
+              "source_line": 132
             },
             {
               "op": "var_decl",
@@ -1743,7 +1804,7 @@
                   }
                 ]
               },
-              "source_line": 127
+              "source_line": 133
             },
             {
               "op": "assert_stmt",
@@ -1755,7 +1816,7 @@
                 },
                 "negated": false
               },
-              "source_line": 128,
+              "source_line": 134,
               "source_text": "r is nothing"
             },
             {
@@ -1778,7 +1839,7 @@
                   }
                 ]
               },
-              "source_line": 129
+              "source_line": 135
             },
             {
               "op": "assert_stmt",
@@ -1790,14 +1851,14 @@
                 },
                 "negated": false
               },
-              "source_line": 130,
+              "source_line": 136,
               "source_text": "r2 is nothing"
             }
           ],
-          "source_line": 125
+          "source_line": 131
         }
       ],
-      "canonical_meme": "use ../../huffcore\nuse ../../huffjson\ntest doc_to_json_ab_exact:\n    define list t as [CodeEntry(ch=97, code=\"0\"), CodeEntry(ch=98, code=\"1\")]\n    define j: String as doc_to_json(t, \"01\", 2)\n    assert j == \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}, {\\\"ch\\\": 98, \\\"code\\\": \\\"1\\\"}], \\\"bits\\\": \\\"01\\\", \\\"original_length\\\": 2}\"\ntest doc_to_json_empty:\n    define list t as empty List<CodeEntry>\n    define j: String as doc_to_json(t, \"\", 0)\n    assert j == \"{\\\"table\\\": [], \\\"bits\\\": \\\"\\\", \\\"original_length\\\": 0}\"\ntest compress_to_json_abracadabra:\n    define j: Optional<String> as compress_to_json(\"abracadabra\")\n    assert j is not nothing\n    define doc: String as value of j\n    assert doc == \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}, {\\\"ch\\\": 114, \\\"code\\\": \\\"10\\\"}, {\\\"ch\\\": 98, \\\"code\\\": \\\"110\\\"}, {\\\"ch\\\": 99, \\\"code\\\": \\\"1110\\\"}, {\\\"ch\\\": 100, \\\"code\\\": \\\"1111\\\"}], \\\"bits\\\": \\\"01101001110011110110100\\\", \\\"original_length\\\": 11}\"\ntest parse_table_bits_length:\n    define list t as [CodeEntry(ch=97, code=\"0\"), CodeEntry(ch=98, code=\"1\")]\n    define j: String as doc_to_json(t, \"01\", 2)\n    create directory \"tests/tmp\"\n    define ot: Optional<List<CodeEntry>> as table_from_json(j, \"tests/tmp/json_test_tbl.tmp\")\n    assert ot is not nothing\n    define list tbl as value of ot\n    assert length of tbl == 2\n    define e1: CodeEntry as tbl[1]\n    assert e1.ch == 98\n    assert e1.code == \"1\"\n    define ob: Optional<String> as bits_from_json(j)\n    assert ob is not nothing\n    assert value of ob == \"01\"\n    define ol: Optional<Int> as length_from_json(j)\n    assert ol is not nothing\n    assert value of ol == 2\ntest parse_empty_doc:\n    define list t as empty List<CodeEntry>\n    define j: String as doc_to_json(t, \"\", 0)\n    create directory \"tests/tmp\"\n    define ot: Optional<List<CodeEntry>> as table_from_json(j, \"tests/tmp/json_test_empty.tmp\")\n    assert ot is not nothing\n    define list tbl as value of ot\n    assert length of tbl == 0\n    define ob: Optional<String> as bits_from_json(j)\n    assert ob is not nothing\n    assert value of ob == \"\"\n    define ol: Optional<Int> as length_from_json(j)\n    assert ol is not nothing\n    assert value of ol == 0\ntest json_roundtrip_samples:\n    create directory \"tests/tmp\"\n    define list samples as [\"\", \"x\", \"aaa\", \"ab\", \"abracadabra\", \"the quick brown fox jumps over the lazy dog\", \"abcdefghijklmnopqrstuvwxyz0123456789\"]\n    define n: Int as 0\n    for each s in samples:\n        define j: Optional<String> as compress_to_json(s)\n        assert j is not nothing\n        define back: Optional<String> as decompress_from_json(value of j, \"tests/tmp/json_test_rt.tmp\")\n        assert back is not nothing\n        assert value of back == s\n        add 1 to n\n    assert n == 7\ntest truncated_json_fails:\n    define j: Optional<String> as compress_to_json(\"abracadabra\")\n    assert j is not nothing\n    define doc: String as value of j\n    define cut: String as slice doc from 0 to 30\n    create directory \"tests/tmp\"\n    define back: Optional<String> as decompress_from_json(cut, \"tests/tmp/json_test_trunc.tmp\")\n    assert back is nothing\ntest garbage_json_fails:\n    create directory \"tests/tmp\"\n    define back: Optional<String> as decompress_from_json(\"not json at all\", \"tests/tmp/json_test_garbage.tmp\")\n    assert back is nothing\ntest corrupt_bits_char_fails:\n    create directory \"tests/tmp\"\n    define doc: String as \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}], \\\"bits\\\": \\\"0a1\\\", \\\"original_length\\\": 2}\"\n    define back: Optional<String> as decompress_from_json(doc, \"tests/tmp/json_test_badbits.tmp\")\n    assert back is nothing\ntest unknown_byte_in_table_fails:\n    create directory \"tests/tmp\"\n    define doc: String as \"{\\\"table\\\": [{\\\"ch\\\": 200, \\\"code\\\": \\\"0\\\"}], \\\"bits\\\": \\\"00\\\", \\\"original_length\\\": 2}\"\n    define back: Optional<String> as decompress_from_json(doc, \"tests/tmp/json_test_unkbyte.tmp\")\n    assert back is nothing\ntest length_mismatch_fails:\n    create directory \"tests/tmp\"\n    define doc: String as \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}], \\\"bits\\\": \\\"0\\\", \\\"original_length\\\": 5}\"\n    define back: Optional<String> as decompress_from_json(doc, \"tests/tmp/json_test_lenmis.tmp\")\n    assert back is nothing\ntest empty_bits_doc_with_table:\n    create directory \"tests/tmp\"\n    define doc: String as \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}], \\\"bits\\\": \\\"\\\", \\\"original_length\\\": 0}\"\n    define back: Optional<String> as decompress_from_json(doc, \"tests/tmp/json_test_ebits.tmp\")\n    assert back is nothing\ntest decompress_prefix_conflict_doc_fails:\n    create directory \"tests/tmp\"\n    define doc: String as \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}, {\\\"ch\\\": 98, \\\"code\\\": \\\"00\\\"}], \\\"bits\\\": \\\"00\\\", \\\"original_length\\\": 2}\"\n    define back: Optional<String> as decompress_from_json(doc, \"tests/tmp/json_test_prefix.tmp\")\n    assert back is nothing\ntest float_ratio_math:\n    create directory \"tests/tmp\"\n    define r: Optional<Float> as float_ratio(23, 88, \"tests/tmp/json_test_ratio.tmp\")\n    assert r is not nothing\n    define v: Float as value of r\n    assert format v with 4 decimals == \"0.2614\"\n    define z: Optional<Float> as float_ratio(0, 0, \"tests/tmp/json_test_ratio0.tmp\")\n    assert z is not nothing\n    assert format (value of z) with 4 decimals == \"0.0000\"\n    define one: Optional<Float> as float_ratio(24, 24, \"tests/tmp/json_test_ratio1.tmp\")\n    assert one is not nothing\n    assert format (value of one) with 4 decimals == \"1.0000\"\ntest float_ratio_corrupt_fails:\n    create directory \"tests/tmp\"\n    define r: Optional<Float> as ratio_from_text(\"garbage\", \"tests/tmp/json_test_badratio.tmp\")\n    assert r is nothing\n    define r2: Optional<Float> as ratio_from_text(\"{\\\"a\\\": 1}\", \"tests/tmp/json_test_badratio2.tmp\")\n    assert r2 is nothing",
+      "canonical_meme": "use ../../huffcore\nuse ../../huffjson\ntest doc_to_json_ab_exact:\n    define list t as [CodeEntry(ch=97, code=\"0\"), CodeEntry(ch=98, code=\"1\")]\n    define j: String as doc_to_json(t, \"01\", 2)\n    assert j == \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}, {\\\"ch\\\": 98, \\\"code\\\": \\\"1\\\"}], \\\"bits\\\": \\\"01\\\", \\\"original_length\\\": 2}\"\ntest doc_to_json_empty:\n    define list t as empty List<CodeEntry>\n    define j: String as doc_to_json(t, \"\", 0)\n    assert j == \"{\\\"table\\\": [], \\\"bits\\\": \\\"\\\", \\\"original_length\\\": 0}\"\ntest compress_to_json_abracadabra:\n    define j: Optional<String> as compress_to_json(\"abracadabra\")\n    assert j is not nothing\n    define doc: String as value of j\n    assert doc == \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}, {\\\"ch\\\": 114, \\\"code\\\": \\\"10\\\"}, {\\\"ch\\\": 98, \\\"code\\\": \\\"110\\\"}, {\\\"ch\\\": 99, \\\"code\\\": \\\"1110\\\"}, {\\\"ch\\\": 100, \\\"code\\\": \\\"1111\\\"}], \\\"bits\\\": \\\"01101001110011110110100\\\", \\\"original_length\\\": 11}\"\ntest parse_table_bits_length:\n    define list t as [CodeEntry(ch=97, code=\"0\"), CodeEntry(ch=98, code=\"1\")]\n    define j: String as doc_to_json(t, \"01\", 2)\n    create directory \"tests/tmp\"\n    define ot: Optional<List<CodeEntry>> as table_from_json(j, \"tests/tmp/json_test_tbl.tmp\")\n    assert ot is not nothing\n    define list tbl as value of ot\n    assert length of tbl == 2\n    define e1: CodeEntry as tbl[1]\n    assert e1.ch == 98\n    assert e1.code == \"1\"\n    define ob: Optional<String> as bits_from_json(j)\n    assert ob is not nothing\n    assert value of ob == \"01\"\n    define ol: Optional<Int> as length_from_json(j)\n    assert ol is not nothing\n    assert value of ol == 2\ntest parse_empty_doc:\n    define list t as empty List<CodeEntry>\n    define j: String as doc_to_json(t, \"\", 0)\n    create directory \"tests/tmp\"\n    define ot: Optional<List<CodeEntry>> as table_from_json(j, \"tests/tmp/json_test_empty.tmp\")\n    assert ot is not nothing\n    define list tbl as value of ot\n    assert length of tbl == 0\n    define ob: Optional<String> as bits_from_json(j)\n    assert ob is not nothing\n    assert value of ob == \"\"\n    define ol: Optional<Int> as length_from_json(j)\n    assert ol is not nothing\n    assert value of ol == 0\ntest json_roundtrip_samples:\n    create directory \"tests/tmp\"\n    define list samples as [\"\", \"x\", \"aaa\", \"ab\", \"abracadabra\", \"the quick brown fox jumps over the lazy dog\", \"abcdefghijklmnopqrstuvwxyz0123456789\"]\n    define n: Int as 0\n    for each s in samples:\n        define j: Optional<String> as compress_to_json(s)\n        assert j is not nothing\n        define back: Optional<String> as decompress_from_json(value of j, \"tests/tmp/json_test_rt.tmp\")\n        assert back is not nothing\n        assert value of back == s\n        add 1 to n\n    assert n == 7\ntest truncated_json_fails:\n    define j: Optional<String> as compress_to_json(\"abracadabra\")\n    assert j is not nothing\n    define doc: String as value of j\n    define cut: String as slice doc from 0 to 30\n    create directory \"tests/tmp\"\n    define back: Optional<String> as decompress_from_json(cut, \"tests/tmp/json_test_trunc.tmp\")\n    assert back is nothing\ntest garbage_json_fails:\n    create directory \"tests/tmp\"\n    define back: Optional<String> as decompress_from_json(\"not json at all\", \"tests/tmp/json_test_garbage.tmp\")\n    assert back is nothing\ntest corrupt_bits_char_fails:\n    create directory \"tests/tmp\"\n    define doc: String as \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}], \\\"bits\\\": \\\"0a1\\\", \\\"original_length\\\": 2}\"\n    define back: Optional<String> as decompress_from_json(doc, \"tests/tmp/json_test_badbits.tmp\")\n    assert back is nothing\ntest unknown_byte_in_table_fails:\n    create directory \"tests/tmp\"\n    define doc: String as \"{\\\"table\\\": [{\\\"ch\\\": 200, \\\"code\\\": \\\"0\\\"}], \\\"bits\\\": \\\"00\\\", \\\"original_length\\\": 2}\"\n    define back: Optional<String> as decompress_from_json(doc, \"tests/tmp/json_test_unkbyte.tmp\")\n    assert back is nothing\ntest length_mismatch_fails:\n    create directory \"tests/tmp\"\n    define doc: String as \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}], \\\"bits\\\": \\\"0\\\", \\\"original_length\\\": 5}\"\n    define back: Optional<String> as decompress_from_json(doc, \"tests/tmp/json_test_lenmis.tmp\")\n    assert back is nothing\ntest empty_bits_doc_with_table:\n    create directory \"tests/tmp\"\n    define doc: String as \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}], \\\"bits\\\": \\\"\\\", \\\"original_length\\\": 0}\"\n    define back: Optional<String> as decompress_from_json(doc, \"tests/tmp/json_test_ebits.tmp\")\n    assert back is nothing\ntest decompress_prefix_conflict_doc_fails:\n    create directory \"tests/tmp\"\n    define doc: String as \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}, {\\\"ch\\\": 98, \\\"code\\\": \\\"00\\\"}], \\\"bits\\\": \\\"00\\\", \\\"original_length\\\": 2}\"\n    define back: Optional<String> as decompress_from_json(doc, \"tests/tmp/json_test_prefix.tmp\")\n    assert back is nothing\ntest float_ratio_math:\n    create directory \"tests/tmp\"\n    define r: Optional<Float> as float_ratio(23, 88, \"tests/tmp/json_test_ratio.tmp\")\n    assert r is not nothing\n    define v: Float as value of r\n    assert format v with 4 decimals == \"0.2614\"\n    define z: Optional<Float> as float_ratio(0, 0, \"tests/tmp/json_test_ratio0.tmp\")\n    assert z is not nothing\n    assert format (value of z) with 4 decimals == \"0.0000\"\ntest oversized_original_length_rejected:\n    create directory \"tests/tmp\"\n    define bad_doc: String as \"{\\\"table\\\": [{\\\"ch\\\": 97, \\\"code\\\": \\\"0\\\"}], \\\"bits\\\": \\\"0\\\", \\\"original_length\\\": 99999999999999999999999999}\"\n    define back: Optional<String> as decompress_from_json(bad_doc, \"tests/tmp/json_test_huge_len.tmp\")\n    assert back is nothing\n    define one: Optional<Float> as float_ratio(24, 24, \"tests/tmp/json_test_ratio1.tmp\")\n    assert one is not nothing\n    assert format (value of one) with 4 decimals == \"1.0000\"\ntest float_ratio_corrupt_fails:\n    create directory \"tests/tmp\"\n    define r: Optional<Float> as ratio_from_text(\"garbage\", \"tests/tmp/json_test_badratio.tmp\")\n    assert r is nothing\n    define r2: Optional<Float> as ratio_from_text(\"{\\\"a\\\": 1}\", \"tests/tmp/json_test_badratio2.tmp\")\n    assert r2 is nothing",
       "ir": {
         "statements": [
           {
@@ -3430,6 +3491,67 @@
                 },
                 "source_line": 120,
                 "source_text": "format value of z with 4 decimals == \"0.0000\""
+              }
+            ],
+            "source_line": 112
+          },
+          {
+            "op": "test_block_stmt",
+            "name": "oversized_original_length_rejected",
+            "body": [
+              {
+                "op": "create_directory",
+                "path": {
+                  "expr_type": "literal",
+                  "value": "tests/tmp",
+                  "data_type": "String"
+                },
+                "source_line": 123
+              },
+              {
+                "op": "var_decl",
+                "name": "bad_doc",
+                "var_type": "String",
+                "value": {
+                  "expr_type": "literal",
+                  "value": "{\"table\": [{\"ch\": 97, \"code\": \"0\"}], \"bits\": \"0\", \"original_length\": 99999999999999999999999999}",
+                  "data_type": "String"
+                },
+                "source_line": 124
+              },
+              {
+                "op": "var_decl",
+                "name": "back",
+                "var_type": "Optional<String>",
+                "value": {
+                  "expr_type": "call",
+                  "func_name": "decompress_from_json",
+                  "args": [
+                    {
+                      "expr_type": "var_ref",
+                      "name": "bad_doc"
+                    },
+                    {
+                      "expr_type": "literal",
+                      "value": "tests/tmp/json_test_huge_len.tmp",
+                      "data_type": "String"
+                    }
+                  ]
+                },
+                "source_line": 125
+              },
+              {
+                "op": "assert_stmt",
+                "condition": {
+                  "expr_type": "optional_is_nothing",
+                  "target": {
+                    "expr_type": "var_ref",
+                    "name": "back"
+                  },
+                  "negated": false
+                },
+                "source_line": 126,
+                "source_text": "back is nothing"
               },
               {
                 "op": "var_decl",
@@ -3456,7 +3578,7 @@
                     }
                   ]
                 },
-                "source_line": 121
+                "source_line": 127
               },
               {
                 "op": "assert_stmt",
@@ -3468,7 +3590,7 @@
                   },
                   "negated": true
                 },
-                "source_line": 122,
+                "source_line": 128,
                 "source_text": "one is not nothing"
               },
               {
@@ -3497,11 +3619,11 @@
                     "data_type": "String"
                   }
                 },
-                "source_line": 123,
+                "source_line": 129,
                 "source_text": "format value of one with 4 decimals == \"1.0000\""
               }
             ],
-            "source_line": 112
+            "source_line": 122
           },
           {
             "op": "test_block_stmt",
@@ -3514,7 +3636,7 @@
                   "value": "tests/tmp",
                   "data_type": "String"
                 },
-                "source_line": 126
+                "source_line": 132
               },
               {
                 "op": "var_decl",
@@ -3536,7 +3658,7 @@
                     }
                   ]
                 },
-                "source_line": 127
+                "source_line": 133
               },
               {
                 "op": "assert_stmt",
@@ -3548,7 +3670,7 @@
                   },
                   "negated": false
                 },
-                "source_line": 128,
+                "source_line": 134,
                 "source_text": "r is nothing"
               },
               {
@@ -3571,7 +3693,7 @@
                     }
                   ]
                 },
-                "source_line": 129
+                "source_line": 135
               },
               {
                 "op": "assert_stmt",
@@ -3583,11 +3705,11 @@
                   },
                   "negated": false
                 },
-                "source_line": 130,
+                "source_line": 136,
                 "source_text": "r2 is nothing"
               }
             ],
-            "source_line": 125
+            "source_line": 131
           }
         ],
         "imported_definitions": [
@@ -6081,6 +6203,36 @@
             "return_type": "Optional<String>",
             "body": [
               {
+                "op": "if_stmt",
+                "condition": {
+                  "expr_type": "binary_op",
+                  "op": ">",
+                  "left": {
+                    "expr_type": "list_length",
+                    "target": {
+                      "expr_type": "var_ref",
+                      "name": "table"
+                    }
+                  },
+                  "right": {
+                    "expr_type": "literal",
+                    "value": 98,
+                    "data_type": "Int"
+                  }
+                },
+                "then_body": [
+                  {
+                    "op": "return_stmt",
+                    "value": {
+                      "expr_type": "optional_none"
+                    },
+                    "source_line": 185
+                  }
+                ],
+                "else_body": [],
+                "source_line": 184
+              },
+              {
                 "op": "var_decl",
                 "name": "code_to_ch",
                 "var_type": "Map<String, Int>",
@@ -6090,7 +6242,28 @@
                   "value_type": "Int",
                   "entries": []
                 },
-                "source_line": 184
+                "source_line": 186
+              },
+              {
+                "op": "var_decl",
+                "name": "seen_ch",
+                "var_type": "Set<Int>",
+                "value": {
+                  "expr_type": "empty_set",
+                  "element_type": "Int"
+                },
+                "source_line": 187
+              },
+              {
+                "op": "var_decl",
+                "name": "max_code_len",
+                "var_type": "Int",
+                "value": {
+                  "expr_type": "literal",
+                  "value": 0,
+                  "data_type": "Int"
+                },
+                "source_line": 188
               },
               {
                 "op": "for_each",
@@ -6105,23 +6278,50 @@
                   {
                     "op": "if_stmt",
                     "condition": {
-                      "expr_type": "binary_op",
-                      "op": "==",
-                      "left": {
-                        "expr_type": "string_length",
-                        "target": {
-                          "expr_type": "record_field",
-                          "target": {
-                            "expr_type": "var_ref",
-                            "name": "e"
-                          },
-                          "field_name": "code"
-                        }
+                      "expr_type": "optional_is_nothing",
+                      "target": {
+                        "expr_type": "call",
+                        "func_name": "char_of_byte",
+                        "args": [
+                          {
+                            "expr_type": "record_field",
+                            "target": {
+                              "expr_type": "var_ref",
+                              "name": "e"
+                            },
+                            "field_name": "ch"
+                          }
+                        ]
                       },
-                      "right": {
-                        "expr_type": "literal",
-                        "value": 0,
-                        "data_type": "Int"
+                      "negated": false
+                    },
+                    "then_body": [
+                      {
+                        "op": "return_stmt",
+                        "value": {
+                          "expr_type": "optional_none"
+                        },
+                        "source_line": 191
+                      }
+                    ],
+                    "else_body": [],
+                    "source_line": 190
+                  },
+                  {
+                    "op": "if_stmt",
+                    "condition": {
+                      "expr_type": "set_contains",
+                      "target": {
+                        "expr_type": "var_ref",
+                        "name": "seen_ch"
+                      },
+                      "value": {
+                        "expr_type": "record_field",
+                        "target": {
+                          "expr_type": "var_ref",
+                          "name": "e"
+                        },
+                        "field_name": "ch"
                       }
                     },
                     "then_body": [
@@ -6130,11 +6330,175 @@
                         "value": {
                           "expr_type": "optional_none"
                         },
-                        "source_line": 187
+                        "source_line": 193
                       }
                     ],
                     "else_body": [],
-                    "source_line": 186
+                    "source_line": 192
+                  },
+                  {
+                    "op": "set_add",
+                    "target": "seen_ch",
+                    "value": {
+                      "expr_type": "record_field",
+                      "target": {
+                        "expr_type": "var_ref",
+                        "name": "e"
+                      },
+                      "field_name": "ch"
+                    },
+                    "source_line": 194
+                  },
+                  {
+                    "op": "var_decl",
+                    "name": "clen",
+                    "var_type": "Int",
+                    "value": {
+                      "expr_type": "string_length",
+                      "target": {
+                        "expr_type": "record_field",
+                        "target": {
+                          "expr_type": "var_ref",
+                          "name": "e"
+                        },
+                        "field_name": "code"
+                      }
+                    },
+                    "source_line": 195
+                  },
+                  {
+                    "op": "if_stmt",
+                    "condition": {
+                      "expr_type": "binary_op",
+                      "op": "or",
+                      "left": {
+                        "expr_type": "binary_op",
+                        "op": "==",
+                        "left": {
+                          "expr_type": "var_ref",
+                          "name": "clen"
+                        },
+                        "right": {
+                          "expr_type": "literal",
+                          "value": 0,
+                          "data_type": "Int"
+                        }
+                      },
+                      "right": {
+                        "expr_type": "binary_op",
+                        "op": ">",
+                        "left": {
+                          "expr_type": "var_ref",
+                          "name": "clen"
+                        },
+                        "right": {
+                          "expr_type": "literal",
+                          "value": 98,
+                          "data_type": "Int"
+                        }
+                      }
+                    },
+                    "then_body": [
+                      {
+                        "op": "return_stmt",
+                        "value": {
+                          "expr_type": "optional_none"
+                        },
+                        "source_line": 197
+                      }
+                    ],
+                    "else_body": [],
+                    "source_line": 196
+                  },
+                  {
+                    "op": "for_range",
+                    "loop_var": "k",
+                    "start": {
+                      "expr_type": "literal",
+                      "value": 0,
+                      "data_type": "Int"
+                    },
+                    "end": {
+                      "expr_type": "binary_op",
+                      "op": "-",
+                      "left": {
+                        "expr_type": "var_ref",
+                        "name": "clen"
+                      },
+                      "right": {
+                        "expr_type": "literal",
+                        "value": 1,
+                        "data_type": "Int"
+                      }
+                    },
+                    "body": [
+                      {
+                        "op": "var_decl",
+                        "name": "bc",
+                        "var_type": "String",
+                        "value": {
+                          "expr_type": "string_char_at",
+                          "target": {
+                            "expr_type": "record_field",
+                            "target": {
+                              "expr_type": "var_ref",
+                              "name": "e"
+                            },
+                            "field_name": "code"
+                          },
+                          "index": {
+                            "expr_type": "var_ref",
+                            "name": "k"
+                          }
+                        },
+                        "source_line": 199
+                      },
+                      {
+                        "op": "if_stmt",
+                        "condition": {
+                          "expr_type": "binary_op",
+                          "op": "and",
+                          "left": {
+                            "expr_type": "binary_op",
+                            "op": "!=",
+                            "left": {
+                              "expr_type": "var_ref",
+                              "name": "bc"
+                            },
+                            "right": {
+                              "expr_type": "literal",
+                              "value": "0",
+                              "data_type": "String"
+                            }
+                          },
+                          "right": {
+                            "expr_type": "binary_op",
+                            "op": "!=",
+                            "left": {
+                              "expr_type": "var_ref",
+                              "name": "bc"
+                            },
+                            "right": {
+                              "expr_type": "literal",
+                              "value": "1",
+                              "data_type": "String"
+                            }
+                          }
+                        },
+                        "then_body": [
+                          {
+                            "op": "return_stmt",
+                            "value": {
+                              "expr_type": "optional_none"
+                            },
+                            "source_line": 201
+                          }
+                        ],
+                        "else_body": [],
+                        "source_line": 200
+                      }
+                    ],
+                    "source_line": 198
                   },
                   {
                     "op": "if_stmt",
@@ -6159,11 +6523,11 @@
                         "value": {
                           "expr_type": "optional_none"
                         },
-                        "source_line": 189
+                        "source_line": 203
                       }
                     ],
                     "else_body": [],
-                    "source_line": 188
+                    "source_line": 202
                   },
                   {
                     "op": "map_set",
@@ -6184,10 +6548,38 @@
                       },
                       "field_name": "ch"
                     },
-                    "source_line": 190
+                    "source_line": 204
+                  },
+                  {
+                    "op": "if_stmt",
+                    "condition": {
+                      "expr_type": "binary_op",
+                      "op": ">",
+                      "left": {
+                        "expr_type": "var_ref",
+                        "name": "clen"
+                      },
+                      "right": {
+                        "expr_type": "var_ref",
+                        "name": "max_code_len"
+                      }
+                    },
+                    "then_body": [
+                      {
+                        "op": "assign",
+                        "name": "max_code_len",
+                        "value": {
+                          "expr_type": "var_ref",
+                          "name": "clen"
+                        },
+                        "source_line": 206
+                      }
+                    ],
+                    "else_body": [],
+                    "source_line": 205
                   }
                 ],
-                "source_line": 185
+                "source_line": 189
               },
               {
                 "op": "for_each",
@@ -6269,7 +6661,7 @@
                                 }
                               }
                             },
-                            "source_line": 197
+                            "source_line": 213
                           },
                           {
                             "op": "if_stmt",
@@ -6295,32 +6687,32 @@
                                 "value": {
                                   "expr_type": "optional_none"
                                 },
-                                "source_line": 199
+                                "source_line": 215
                               }
                             ],
                             "else_body": [],
-                            "source_line": 198
+                            "source_line": 214
                           }
                         ],
                         "else_body": [],
-                        "source_line": 196
+                        "source_line": 212
                       }
                     ],
-                    "source_line": 195
+                    "source_line": 211
                   }
                 ],
-                "source_line": 194
+                "source_line": 210
               },
               {
                 "op": "var_decl",
-                "name": "out",
-                "var_type": "String",
+                "name": "out_parts",
+                "var_type": "List<String>",
                 "value": {
-                  "expr_type": "literal",
-                  "value": "",
-                  "data_type": "String"
+                  "expr_type": "list_literal",
+                  "elements": [],
+                  "element_type": "String"
                 },
-                "source_line": 200
+                "source_line": 216
               },
               {
                 "op": "var_decl",
@@ -6331,7 +6723,7 @@
                   "value": "",
                   "data_type": "String"
                 },
-                "source_line": 201
+                "source_line": 217
               },
               {
                 "op": "var_decl",
@@ -6342,7 +6734,7 @@
                   "value": 0,
                   "data_type": "Int"
                 },
-                "source_line": 202
+                "source_line": 218
               },
               {
                 "op": "while_loop",
@@ -6377,7 +6769,7 @@
                         "name": "i"
                       }
                     },
-                    "source_line": 204
+                    "source_line": 220
                   },
                   {
                     "op": "if_stmt",
@@ -6417,11 +6809,11 @@
                         "value": {
                           "expr_type": "optional_none"
                         },
-                        "source_line": 206
+                        "source_line": 222
                       }
                     ],
                     "else_body": [],
-                    "source_line": 205
+                    "source_line": 221
                   },
                   {
                     "op": "assign",
@@ -6438,7 +6830,36 @@
                         "name": "c"
                       }
                     },
-                    "source_line": 207
+                    "source_line": 223
+                  },
+                  {
+                    "op": "if_stmt",
+                    "condition": {
+                      "expr_type": "binary_op",
+                      "op": ">",
+                      "left": {
+                        "expr_type": "string_length",
+                        "target": {
+                          "expr_type": "var_ref",
+                          "name": "acc"
+                        }
+                      },
+                      "right": {
+                        "expr_type": "var_ref",
+                        "name": "max_code_len"
+                      }
+                    },
+                    "then_body": [
+                      {
+                        "op": "return_stmt",
+                        "value": {
+                          "expr_type": "optional_none"
+                        },
+                        "source_line": 225
+                      }
+                    ],
+                    "else_body": [],
+                    "source_line": 224
                   },
                   {
                     "op": "if_stmt",
@@ -6470,7 +6891,7 @@
                           },
                           "default_val": null
                         },
-                        "source_line": 209
+                        "source_line": 227
                       },
                       {
                         "op": "var_decl",
@@ -6486,7 +6907,7 @@
                             }
                           ]
                         },
-                        "source_line": 210
+                        "source_line": 228
                       },
                       {
                         "op": "if_stmt",
@@ -6504,31 +6925,23 @@
                             "value": {
                               "expr_type": "optional_none"
                             },
-                            "source_line": 212
+                            "source_line": 230
                           }
                         ],
                         "else_body": [],
-                        "source_line": 211
+                        "source_line": 229
                       },
                       {
-                        "op": "assign",
-                        "name": "out",
+                        "op": "list_append",
+                        "target": "out_parts",
                         "value": {
-                          "expr_type": "binary_op",
-                          "op": "+",
-                          "left": {
+                          "expr_type": "optional_unwrap",
+                          "target": {
                             "expr_type": "var_ref",
-                            "name": "out"
-                          },
-                          "right": {
-                            "expr_type": "optional_unwrap",
-                            "target": {
-                              "expr_type": "var_ref",
-                              "name": "oc"
-                            }
+                            "name": "oc"
                           }
                         },
-                        "source_line": 213
+                        "source_line": 231
                       },
                       {
                         "op": "assign",
@@ -6538,11 +6951,11 @@
                           "value": "",
                           "data_type": "String"
                         },
-                        "source_line": 214
+                        "source_line": 232
                       }
                     ],
                     "else_body": [],
-                    "source_line": 208
+                    "source_line": 226
                   },
                   {
                     "op": "compound_assign",
@@ -6553,10 +6966,10 @@
                       "value": 1,
                       "data_type": "Int"
                     },
-                    "source_line": 215
+                    "source_line": 233
                   }
                 ],
-                "source_line": 203
+                "source_line": 219
               },
               {
                 "op": "if_stmt",
@@ -6582,22 +6995,30 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 217
+                    "source_line": 235
                   }
                 ],
                 "else_body": [],
-                "source_line": 216
+                "source_line": 234
               },
               {
                 "op": "return_stmt",
                 "value": {
                   "expr_type": "optional_wrap",
                   "value": {
-                    "expr_type": "var_ref",
-                    "name": "out"
+                    "expr_type": "string_join",
+                    "items": {
+                      "expr_type": "var_ref",
+                      "name": "out_parts"
+                    },
+                    "separator": {
+                      "expr_type": "literal",
+                      "value": "",
+                      "data_type": "String"
+                    }
                   }
                 },
-                "source_line": 218
+                "source_line": 236
               }
             ],
             "source_line": 183
@@ -6627,7 +7048,7 @@
                     }
                   ]
                 },
-                "source_line": 221
+                "source_line": 239
               },
               {
                 "op": "if_stmt",
@@ -6645,11 +7066,11 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 223
+                    "source_line": 241
                   }
                 ],
                 "else_body": [],
-                "source_line": 222
+                "source_line": 240
               },
               {
                 "op": "var_decl",
@@ -6662,7 +7083,7 @@
                     "name": "got"
                   }
                 },
-                "source_line": 224
+                "source_line": 242
               },
               {
                 "op": "return_stmt",
@@ -6680,10 +7101,10 @@
                     }
                   ]
                 },
-                "source_line": 225
+                "source_line": 243
               }
             ],
-            "source_line": 220
+            "source_line": 238
           },
           {
             "op": "record_def",
@@ -7849,18 +8270,90 @@
                 "source_line": 82
               },
               {
-                "op": "return_stmt",
-                "value": {
-                  "expr_type": "optional_wrap",
-                  "value": {
-                    "expr_type": "parse_int",
+                "op": "if_stmt",
+                "condition": {
+                  "expr_type": "binary_op",
+                  "op": ">",
+                  "left": {
+                    "expr_type": "string_length",
                     "target": {
                       "expr_type": "var_ref",
                       "name": "num"
                     }
+                  },
+                  "right": {
+                    "expr_type": "literal",
+                    "value": 18,
+                    "data_type": "Int"
                   }
                 },
+                "then_body": [
+                  {
+                    "op": "return_stmt",
+                    "value": {
+                      "expr_type": "optional_none"
+                    },
+                    "source_line": 88
+                  }
+                ],
+                "else_body": [],
                 "source_line": 87
+              },
+              {
+                "op": "var_decl",
+                "name": "parsed",
+                "var_type": "Int",
+                "value": {
+                  "expr_type": "parse_int_or_default",
+                  "target": {
+                    "expr_type": "var_ref",
+                    "name": "num"
+                  },
+                  "default_val": {
+                    "expr_type": "literal",
+                    "value": -1,
+                    "data_type": "Int"
+                  }
+                },
+                "source_line": 89
+              },
+              {
+                "op": "if_stmt",
+                "condition": {
+                  "expr_type": "binary_op",
+                  "op": "<",
+                  "left": {
+                    "expr_type": "var_ref",
+                    "name": "parsed"
+                  },
+                  "right": {
+                    "expr_type": "literal",
+                    "value": 0,
+                    "data_type": "Int"
+                  }
+                },
+                "then_body": [
+                  {
+                    "op": "return_stmt",
+                    "value": {
+                      "expr_type": "optional_none"
+                    },
+                    "source_line": 91
+                  }
+                ],
+                "else_body": [],
+                "source_line": 90
+              },
+              {
+                "op": "return_stmt",
+                "value": {
+                  "expr_type": "optional_wrap",
+                  "value": {
+                    "expr_type": "var_ref",
+                    "name": "parsed"
+                  }
+                },
+                "source_line": 92
               }
             ],
             "source_line": 66
@@ -7890,7 +8383,7 @@
                   "expr_type": "var_ref",
                   "name": "doc"
                 },
-                "source_line": 90
+                "source_line": 95
               },
               {
                 "op": "var_decl",
@@ -7907,7 +8400,7 @@
                     "expr_type": "optional_none"
                   }
                 },
-                "source_line": 91
+                "source_line": 96
               },
               {
                 "op": "delete_file",
@@ -7915,7 +8408,7 @@
                   "expr_type": "var_ref",
                   "name": "scratch"
                 },
-                "source_line": 92
+                "source_line": 97
               },
               {
                 "op": "if_stmt",
@@ -7933,11 +8426,11 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 94
+                    "source_line": 99
                   }
                 ],
                 "else_body": [],
-                "source_line": 93
+                "source_line": 98
               },
               {
                 "op": "var_decl",
@@ -7950,7 +8443,7 @@
                     "name": "got"
                   }
                 },
-                "source_line": 95
+                "source_line": 100
               },
               {
                 "op": "return_stmt",
@@ -7977,10 +8470,10 @@
                     }
                   }
                 },
-                "source_line": 96
+                "source_line": 101
               }
             ],
-            "source_line": 89
+            "source_line": 94
           },
           {
             "op": "func_def",
@@ -8027,11 +8520,11 @@
                         "data_type": "Float"
                       }
                     },
-                    "source_line": 100
+                    "source_line": 105
                   }
                 ],
                 "else_body": [],
-                "source_line": 99
+                "source_line": 104
               },
               {
                 "op": "var_decl",
@@ -8082,7 +8575,7 @@
                     "data_type": "String"
                   }
                 },
-                "source_line": 101
+                "source_line": 106
               },
               {
                 "op": "return_stmt",
@@ -8100,10 +8593,10 @@
                     }
                   ]
                 },
-                "source_line": 102
+                "source_line": 107
               }
             ],
-            "source_line": 98
+            "source_line": 103
           },
           {
             "op": "func_def",
@@ -8130,7 +8623,7 @@
                     }
                   ]
                 },
-                "source_line": 105
+                "source_line": 110
               },
               {
                 "op": "if_stmt",
@@ -8148,11 +8641,11 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 107
+                    "source_line": 112
                   }
                 ],
                 "else_body": [],
-                "source_line": 106
+                "source_line": 111
               },
               {
                 "op": "var_decl",
@@ -8165,7 +8658,7 @@
                     "name": "got"
                   }
                 },
-                "source_line": 108
+                "source_line": 113
               },
               {
                 "op": "var_decl",
@@ -8185,7 +8678,7 @@
                     }
                   ]
                 },
-                "source_line": 109
+                "source_line": 114
               },
               {
                 "op": "if_stmt",
@@ -8203,11 +8696,11 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 111
+                    "source_line": 116
                   }
                 ],
                 "else_body": [],
-                "source_line": 110
+                "source_line": 115
               },
               {
                 "op": "var_decl",
@@ -8220,7 +8713,7 @@
                     "name": "ob"
                   }
                 },
-                "source_line": 112
+                "source_line": 117
               },
               {
                 "op": "return_stmt",
@@ -8248,10 +8741,10 @@
                     ]
                   }
                 },
-                "source_line": 113
+                "source_line": 118
               }
             ],
-            "source_line": 104
+            "source_line": 109
           },
           {
             "op": "func_def",
@@ -8286,7 +8779,7 @@
                     }
                   ]
                 },
-                "source_line": 116
+                "source_line": 121
               },
               {
                 "op": "if_stmt",
@@ -8304,11 +8797,11 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 118
+                    "source_line": 123
                   }
                 ],
                 "else_body": [],
-                "source_line": 117
+                "source_line": 122
               },
               {
                 "op": "var_decl",
@@ -8321,7 +8814,7 @@
                     "name": "ot"
                   }
                 },
-                "source_line": 119
+                "source_line": 124
               },
               {
                 "op": "var_decl",
@@ -8337,7 +8830,7 @@
                     }
                   ]
                 },
-                "source_line": 120
+                "source_line": 125
               },
               {
                 "op": "if_stmt",
@@ -8355,11 +8848,11 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 122
+                    "source_line": 127
                   }
                 ],
                 "else_body": [],
-                "source_line": 121
+                "source_line": 126
               },
               {
                 "op": "var_decl",
@@ -8372,7 +8865,7 @@
                     "name": "ob"
                   }
                 },
-                "source_line": 123
+                "source_line": 128
               },
               {
                 "op": "if_stmt",
@@ -8418,11 +8911,11 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 125
+                    "source_line": 130
                   }
                 ],
                 "else_body": [],
-                "source_line": 124
+                "source_line": 129
               },
               {
                 "op": "var_decl",
@@ -8438,7 +8931,7 @@
                     }
                   ]
                 },
-                "source_line": 126
+                "source_line": 131
               },
               {
                 "op": "if_stmt",
@@ -8456,11 +8949,11 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 128
+                    "source_line": 133
                   }
                 ],
                 "else_body": [],
-                "source_line": 127
+                "source_line": 132
               },
               {
                 "op": "var_decl",
@@ -8473,7 +8966,7 @@
                     "name": "ol"
                   }
                 },
-                "source_line": 129
+                "source_line": 134
               },
               {
                 "op": "var_decl",
@@ -8493,7 +8986,7 @@
                     }
                   ]
                 },
-                "source_line": 130
+                "source_line": 135
               },
               {
                 "op": "if_stmt",
@@ -8511,11 +9004,11 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 132
+                    "source_line": 137
                   }
                 ],
                 "else_body": [],
-                "source_line": 131
+                "source_line": 136
               },
               {
                 "op": "var_decl",
@@ -8528,7 +9021,7 @@
                     "name": "od"
                   }
                 },
-                "source_line": 133
+                "source_line": 138
               },
               {
                 "op": "if_stmt",
@@ -8553,11 +9046,11 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 135
+                    "source_line": 140
                   }
                 ],
                 "else_body": [],
-                "source_line": 134
+                "source_line": 139
               },
               {
                 "op": "return_stmt",
@@ -8568,20 +9061,20 @@
                     "name": "out"
                   }
                 },
-                "source_line": 136
+                "source_line": 141
               }
             ],
-            "source_line": 115
+            "source_line": 120
           }
         ],
         "module_files": {
-          "huffcore.meme": "c0c20f19bbc4456a1d6368378574d4dc0c06a41ff257d36c054dc04a14533bf6",
-          "huffjson.meme": "01e6e21cb9eab5bb5237223a179d3a08a5dd240ab55ce933c96a36fa41fd4f85"
+          "huffcore.meme": "a134167f10e57c22eb1ad92f6c40b643b8012d68743c251d4e549fe2dc67124e",
+          "huffjson.meme": "5d58cb9bea8a0aa835893e14b57741e102e56981fff5ded164f4e80ab79d78a7"
         }
       },
       "module_files": {
-        "huffcore.meme": "c0c20f19bbc4456a1d6368378574d4dc0c06a41ff257d36c054dc04a14533bf6",
-        "huffjson.meme": "01e6e21cb9eab5bb5237223a179d3a08a5dd240ab55ce933c96a36fa41fd4f85"
+        "huffcore.meme": "a134167f10e57c22eb1ad92f6c40b643b8012d68743c251d4e549fe2dc67124e",
+        "huffjson.meme": "5d58cb9bea8a0aa835893e14b57741e102e56981fff5ded164f4e80ab79d78a7"
       }
     }
   }

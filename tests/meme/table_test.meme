@@ -200,3 +200,22 @@ test control_chars_roundtrip:
 test unsupported_char_detected:
     define got: Optional<List<CodeEntry>> as codes_for("héllo")
     assert got is nothing
+
+test security_malformed_codebook_limits_rejected:
+    define big_tbl as empty List<CodeEntry>
+    for k from 0 to 98:
+        add CodeEntry(ch=97, code="0") to big_tbl
+    assert decode_bits("0", big_tbl) is nothing
+
+    define dup_ch_tbl as [CodeEntry(ch=97, code="0"), CodeEntry(ch=97, code="1")]
+    assert decode_bits("0", dup_ch_tbl) is nothing
+
+    define bad_bit_tbl as [CodeEntry(ch=97, code="0x")]
+    assert decode_bits("0x", bad_bit_tbl) is nothing
+
+    define long_code as ""
+    for k from 1 to 99:
+        set long_code to long_code + "0"
+    assert decode_bits(long_code, [CodeEntry(ch=97, code=long_code)]) is nothing
+
+    assert decode_bits("000000000000000", [CodeEntry(ch=97, code="1")]) is nothing

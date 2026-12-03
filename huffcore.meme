@@ -181,13 +181,29 @@ function encode_bits(text: String, table: List<CodeEntry>) -> Optional<String>:
     return optional bits
 
 function decode_bits(bits: String, table: List<CodeEntry>) -> Optional<String>:
+    if length of table > 98:
+        return nothing
     define code_to_ch as empty Map<String, Int>
+    define seen_ch as empty set of Int
+    define max_code_len: Int as 0
     for each e in table:
-        if length of string e.code == 0:
+        if char_of_byte(e.ch) is nothing:
             return nothing
+        if seen_ch contains e.ch:
+            return nothing
+        add e.ch to set seen_ch
+        define clen as length of string e.code
+        if clen == 0 or clen > 98:
+            return nothing
+        for k from 0 to clen - 1:
+            define bc as char at k of e.code
+            if bc != "0" and bc != "1":
+                return nothing
         if code_to_ch has key e.code:
             return nothing
         set code_to_ch[e.code] to e.ch
+        if clen > max_code_len:
+            set max_code_len to clen
     # Codewords must be prefix-free: a shorter code that is a prefix of a
     # longer one makes the longer one unreachable and greedy decoding would
     # silently return the wrong bytes. Corrupt-table defense (k <= 98, O(k^2)).
@@ -197,7 +213,7 @@ function decode_bits(bits: String, table: List<CodeEntry>) -> Optional<String>:
                 define head as slice f.code from 0 to length of string e.code
                 if head == e.code:
                     return nothing
-    define out as ""
+    define out_parts as empty List<String>
     define acc as ""
     define i as 0
     while i < length of string bits:
@@ -205,17 +221,19 @@ function decode_bits(bits: String, table: List<CodeEntry>) -> Optional<String>:
         if c != "0" and c != "1":
             return nothing
         set acc to acc + c
+        if length of string acc > max_code_len:
+            return nothing
         if code_to_ch has key acc:
             define b: Int as code_to_ch[acc]
             define oc: Optional<String> as char_of_byte(b)
             if oc is nothing:
                 return nothing
-            set out to out + value of oc
+            add (value of oc) to out_parts
             set acc to ""
         add 1 to i
     if length of string acc > 0:
         return nothing
-    return optional out
+    return optional (join out_parts with "")
 
 function bits_for(text: String) -> Optional<String>:
     define got: Optional<List<CodeEntry>> as codes_for(text)

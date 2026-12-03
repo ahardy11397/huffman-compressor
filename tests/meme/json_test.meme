@@ -118,6 +118,12 @@ test float_ratio_math:
     define z: Optional<Float> as float_ratio(0, 0, "tests/tmp/json_test_ratio0.tmp")
     assert z is not nothing
     assert format value of z with 4 decimals == "0.0000"
+
+test oversized_original_length_rejected:
+    create directory "tests/tmp"
+    define bad_doc as "{\"table\": [{\"ch\": 97, \"code\": \"0\"}], \"bits\": \"0\", \"original_length\": 99999999999999999999999999}"
+    define back: Optional<String> as decompress_from_json(bad_doc, "tests/tmp/json_test_huge_len.tmp")
+    assert back is nothing
     define one: Optional<Float> as float_ratio(24, 24, "tests/tmp/json_test_ratio1.tmp")
     assert one is not nothing
     assert format value of one with 4 decimals == "1.0000"

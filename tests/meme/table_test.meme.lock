@@ -2,7 +2,7 @@
   "lockfile_version": 1,
   "entries": {
     "tests/meme/table_test.meme": {
-      "source_sha256": "35a6194dff73f09f5c78ad0075a002962efe50334ccb5a20e2ab11f66d33701a",
+      "source_sha256": "04deaf2747ff7c58cafee5ca6e46a534464504adcab20ba27f47c980e64c670e",
       "provider": "heuristic",
       "resolutions": {},
       "pending_ambiguities": [],
@@ -3307,9 +3307,373 @@
             }
           ],
           "source_line": 200
+        },
+        {
+          "op": "test_block_stmt",
+          "name": "security_malformed_codebook_limits_rejected",
+          "body": [
+            {
+              "op": "var_decl",
+              "name": "big_tbl",
+              "var_type": "List<CodeEntry>",
+              "value": {
+                "expr_type": "list_literal",
+                "elements": [],
+                "element_type": "CodeEntry"
+              },
+              "source_line": 205
+            },
+            {
+              "op": "for_range",
+              "loop_var": "k",
+              "start": {
+                "expr_type": "literal",
+                "value": 0,
+                "data_type": "Int"
+              },
+              "end": {
+                "expr_type": "literal",
+                "value": 98,
+                "data_type": "Int"
+              },
+              "body": [
+                {
+                  "op": "list_append",
+                  "target": "big_tbl",
+                  "value": {
+                    "expr_type": "record_literal",
+                    "record_name": "CodeEntry",
+                    "fields": [
+                      {
+                        "name": "ch",
+                        "value": {
+                          "expr_type": "literal",
+                          "value": 97,
+                          "data_type": "Int"
+                        }
+                      },
+                      {
+                        "name": "code",
+                        "value": {
+                          "expr_type": "literal",
+                          "value": "0",
+                          "data_type": "String"
+                        }
+                      }
+                    ]
+                  },
+                  "source_line": 207
+                }
+              ],
+              "source_line": 206
+            },
+            {
+              "op": "assert_stmt",
+              "condition": {
+                "expr_type": "optional_is_nothing",
+                "target": {
+                  "expr_type": "call",
+                  "func_name": "decode_bits",
+                  "args": [
+                    {
+                      "expr_type": "literal",
+                      "value": "0",
+                      "data_type": "String"
+                    },
+                    {
+                      "expr_type": "var_ref",
+                      "name": "big_tbl"
+                    }
+                  ]
+                },
+                "negated": false
+              },
+              "source_line": 208,
+              "source_text": "decode_bits(\"0\", big_tbl) is nothing"
+            },
+            {
+              "op": "var_decl",
+              "name": "dup_ch_tbl",
+              "var_type": "List<CodeEntry>",
+              "value": {
+                "expr_type": "list_literal",
+                "elements": [
+                  {
+                    "expr_type": "record_literal",
+                    "record_name": "CodeEntry",
+                    "fields": [
+                      {
+                        "name": "ch",
+                        "value": {
+                          "expr_type": "literal",
+                          "value": 97,
+                          "data_type": "Int"
+                        }
+                      },
+                      {
+                        "name": "code",
+                        "value": {
+                          "expr_type": "literal",
+                          "value": "0",
+                          "data_type": "String"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "expr_type": "record_literal",
+                    "record_name": "CodeEntry",
+                    "fields": [
+                      {
+                        "name": "ch",
+                        "value": {
+                          "expr_type": "literal",
+                          "value": 97,
+                          "data_type": "Int"
+                        }
+                      },
+                      {
+                        "name": "code",
+                        "value": {
+                          "expr_type": "literal",
+                          "value": "1",
+                          "data_type": "String"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "element_type": "CodeEntry"
+              },
+              "source_line": 210
+            },
+            {
+              "op": "assert_stmt",
+              "condition": {
+                "expr_type": "optional_is_nothing",
+                "target": {
+                  "expr_type": "call",
+                  "func_name": "decode_bits",
+                  "args": [
+                    {
+                      "expr_type": "literal",
+                      "value": "0",
+                      "data_type": "String"
+                    },
+                    {
+                      "expr_type": "var_ref",
+                      "name": "dup_ch_tbl"
+                    }
+                  ]
+                },
+                "negated": false
+              },
+              "source_line": 211,
+              "source_text": "decode_bits(\"0\", dup_ch_tbl) is nothing"
+            },
+            {
+              "op": "var_decl",
+              "name": "bad_bit_tbl",
+              "var_type": "List<CodeEntry>",
+              "value": {
+                "expr_type": "list_literal",
+                "elements": [
+                  {
+                    "expr_type": "record_literal",
+                    "record_name": "CodeEntry",
+                    "fields": [
+                      {
+                        "name": "ch",
+                        "value": {
+                          "expr_type": "literal",
+                          "value": 97,
+                          "data_type": "Int"
+                        }
+                      },
+                      {
+                        "name": "code",
+                        "value": {
+                          "expr_type": "literal",
+                          "value": "0x",
+                          "data_type": "String"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "element_type": "CodeEntry"
+              },
+              "source_line": 213
+            },
+            {
+              "op": "assert_stmt",
+              "condition": {
+                "expr_type": "optional_is_nothing",
+                "target": {
+                  "expr_type": "call",
+                  "func_name": "decode_bits",
+                  "args": [
+                    {
+                      "expr_type": "literal",
+                      "value": "0x",
+                      "data_type": "String"
+                    },
+                    {
+                      "expr_type": "var_ref",
+                      "name": "bad_bit_tbl"
+                    }
+                  ]
+                },
+                "negated": false
+              },
+              "source_line": 214,
+              "source_text": "decode_bits(\"0x\", bad_bit_tbl) is nothing"
+            },
+            {
+              "op": "var_decl",
+              "name": "long_code",
+              "var_type": "String",
+              "value": {
+                "expr_type": "literal",
+                "value": "",
+                "data_type": "String"
+              },
+              "source_line": 216
+            },
+            {
+              "op": "for_range",
+              "loop_var": "k",
+              "start": {
+                "expr_type": "literal",
+                "value": 1,
+                "data_type": "Int"
+              },
+              "end": {
+                "expr_type": "literal",
+                "value": 99,
+                "data_type": "Int"
+              },
+              "body": [
+                {
+                  "op": "assign",
+                  "name": "long_code",
+                  "value": {
+                    "expr_type": "binary_op",
+                    "op": "+",
+                    "left": {
+                      "expr_type": "var_ref",
+                      "name": "long_code"
+                    },
+                    "right": {
+                      "expr_type": "literal",
+                      "value": "0",
+                      "data_type": "String"
+                    }
+                  },
+                  "source_line": 218
+                }
+              ],
+              "source_line": 217
+            },
+            {
+              "op": "assert_stmt",
+              "condition": {
+                "expr_type": "optional_is_nothing",
+                "target": {
+                  "expr_type": "call",
+                  "func_name": "decode_bits",
+                  "args": [
+                    {
+                      "expr_type": "var_ref",
+                      "name": "long_code"
+                    },
+                    {
+                      "expr_type": "list_literal",
+                      "elements": [
+                        {
+                          "expr_type": "record_literal",
+                          "record_name": "CodeEntry",
+                          "fields": [
+                            {
+                              "name": "ch",
+                              "value": {
+                                "expr_type": "literal",
+                                "value": 97,
+                                "data_type": "Int"
+                              }
+                            },
+                            {
+                              "name": "code",
+                              "value": {
+                                "expr_type": "var_ref",
+                                "name": "long_code"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "element_type": "CodeEntry"
+                    }
+                  ]
+                },
+                "negated": false
+              },
+              "source_line": 219,
+              "source_text": "decode_bits(long_code, [CodeEntry(ch=97, code=long_code)]) is nothing"
+            },
+            {
+              "op": "assert_stmt",
+              "condition": {
+                "expr_type": "optional_is_nothing",
+                "target": {
+                  "expr_type": "call",
+                  "func_name": "decode_bits",
+                  "args": [
+                    {
+                      "expr_type": "literal",
+                      "value": "000000000000000",
+                      "data_type": "String"
+                    },
+                    {
+                      "expr_type": "list_literal",
+                      "elements": [
+                        {
+                          "expr_type": "record_literal",
+                          "record_name": "CodeEntry",
+                          "fields": [
+                            {
+                              "name": "ch",
+                              "value": {
+                                "expr_type": "literal",
+                                "value": 97,
+                                "data_type": "Int"
+                              }
+                            },
+                            {
+                              "name": "code",
+                              "value": {
+                                "expr_type": "literal",
+                                "value": "1",
+                                "data_type": "String"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "element_type": "CodeEntry"
+                    }
+                  ]
+                },
+                "negated": false
+              },
+              "source_line": 221,
+              "source_text": "decode_bits(\"000000000000000\", [CodeEntry(ch=97, code=\"1\")]) is nothing"
+            }
+          ],
+          "source_line": 204
         }
       ],
-      "canonical_meme": "use ../../huffcore\ntest abracadabra_table_exact:\n    define got: Optional<List<CodeEntry>> as codes_for(\"abracadabra\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 5\n    define e0: CodeEntry as t[0]\n    assert e0.ch == 97\n    assert e0.code == \"0\"\n    define e1: CodeEntry as t[1]\n    assert e1.ch == 114\n    assert e1.code == \"10\"\n    define e2: CodeEntry as t[2]\n    assert e2.ch == 98\n    assert e2.code == \"110\"\n    define e3: CodeEntry as t[3]\n    assert e3.ch == 99\n    assert e3.code == \"1110\"\n    define e4: CodeEntry as t[4]\n    assert e4.ch == 100\n    assert e4.code == \"1111\"\ntest abracadabra_bits_exact:\n    define b: Optional<String> as bits_for(\"abracadabra\")\n    assert b is not nothing\n    define bits: String as value of b\n    assert bits == \"01101001110011110110100\"\ntest aaa_single_code_zero:\n    define got: Optional<List<CodeEntry>> as codes_for(\"aaa\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 1\n    define e: CodeEntry as t[0]\n    assert e.ch == 97\n    assert e.code == \"0\"\n    define b: Optional<String> as bits_for(\"aaa\")\n    assert b is not nothing\n    assert value of b == \"000\"\ntest empty_text:\n    define got: Optional<List<CodeEntry>> as codes_for(\"\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 0\n    define b: Optional<String> as bits_for(\"\")\n    assert b is not nothing\n    assert value of b == \"\"\n    define d: Optional<String> as decode_bits(\"\", t)\n    assert d is not nothing\n    assert value of d == \"\"\ntest ab_table_and_bits:\n    define got: Optional<List<CodeEntry>> as codes_for(\"ab\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 2\n    define e0: CodeEntry as t[0]\n    assert e0.ch == 97\n    assert e0.code == \"0\"\n    define e1: CodeEntry as t[1]\n    assert e1.ch == 98\n    assert e1.code == \"1\"\n    define b: Optional<String> as bits_for(\"ab\")\n    assert b is not nothing\n    assert value of b == \"01\"\ntest single_char_x:\n    define got: Optional<List<CodeEntry>> as codes_for(\"x\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 1\n    define e: CodeEntry as t[0]\n    assert e.ch == 120\n    assert e.code == \"0\"\n    define b: Optional<String> as bits_for(\"x\")\n    assert b is not nothing\n    assert value of b == \"0\"\ntest roundtrip_samples:\n    define list samples as [\"\", \"x\", \"aaa\", \"ab\", \"abracadabra\", \"the quick brown fox jumps over the lazy dog\", \"abcdefghijklmnopqrstuvwxyz0123456789\"]\n    for each s in samples:\n        define got: Optional<List<CodeEntry>> as codes_for(s)\n        assert got is not nothing\n        define list t as value of got\n        define b: Optional<String> as encode_bits(s, t)\n        assert b is not nothing\n        define bits: String as value of b\n        define d: Optional<String> as decode_bits(bits, t)\n        assert d is not nothing\n        assert value of d == s\ntest pangram_canonical_order:\n    define got: Optional<List<CodeEntry>> as codes_for(\"the quick brown fox jumps over the lazy dog\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 27\n    define e0: CodeEntry as t[0]\n    assert e0.ch == 32\n    assert e0.code == \"110\"\n    define e1: CodeEntry as t[1]\n    assert e1.ch == 111\n    assert e1.code == \"001\"\n    for i from 1 to length of t - 1:\n        define prev: CodeEntry as t[i - 1]\n        define cur: CodeEntry as t[i]\n        assert length of string prev.code < length of string cur.code or length of string prev.code == length of string cur.code and prev.ch < cur.ch\ntest pangram_bits_exact:\n    define b: Optional<String> as bits_for(\"the quick brown fox jumps over the lazy dog\")\n    assert b is not nothing\n    assert value of b == \"011011101101011000011011111110010111011111011010110101000011000000001110111000001100011101111010111000000001001010110001010111010010011001101110110101101111111011001001110010110101111001111001\"\ntest digits_table_and_bits:\n    define got: Optional<List<CodeEntry>> as codes_for(\"abcdefghijklmnopqrstuvwxyz0123456789\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 36\n    define e0: CodeEntry as t[0]\n    assert e0.ch == 56\n    assert e0.code == \"00000\"\n    define elast: CodeEntry as t[length of t - 1]\n    assert elast.ch == 55\n    assert elast.code == \"111111\"\n    for i from 1 to length of t - 1:\n        define prev: CodeEntry as t[i - 1]\n        define cur: CodeEntry as t[i]\n        assert length of string prev.code < length of string cur.code or length of string prev.code == length of string cur.code and prev.ch < cur.ch\n    define b: Optional<String> as bits_for(\"abcdefghijklmnopqrstuvwxyz0123456789\")\n    assert b is not nothing\n    assert value of b == \"00010000110010000101001100011101000010010101001011011000110101110011111000010001100101001110100101011011010111110001100111010110111110001110011110101110111111001111011111101111110000000001\"\ntest decode_truncated_bits_fails:\n    define list tbl as [CodeEntry(ch=97, code=\"00\"), CodeEntry(ch=98, code=\"11\")]\n    define r: Optional<String> as decode_bits(\"0\", tbl)\n    assert r is nothing\ntest decode_bad_bit_char_fails:\n    define list tbl as [CodeEntry(ch=97, code=\"00\"), CodeEntry(ch=98, code=\"11\")]\n    define r: Optional<String> as decode_bits(\"02\", tbl)\n    assert r is nothing\ntest decode_empty_table_nonempty_bits_fails:\n    define list tbl as empty List<CodeEntry>\n    define r: Optional<String> as decode_bits(\"0\", tbl)\n    assert r is nothing\ntest decode_unknown_byte_rejected:\n    define list tbl as [CodeEntry(ch=200, code=\"0\")]\n    define r: Optional<String> as decode_bits(\"0\", tbl)\n    assert r is nothing\ntest decode_duplicate_codes_rejected:\n    define list tbl as [CodeEntry(ch=97, code=\"0\"), CodeEntry(ch=98, code=\"0\")]\n    define r: Optional<String> as decode_bits(\"00\", tbl)\n    assert r is nothing\ntest decode_prefix_conflict_rejected:\n    define list tbl as [CodeEntry(ch=97, code=\"0\"), CodeEntry(ch=98, code=\"00\")]\n    define r: Optional<String> as decode_bits(\"00\", tbl)\n    assert r is nothing\ntest char_code_conversions:\n    define ot: Optional<Int> as byte_of_char(\"\\t\")\n    assert ot is not nothing\n    assert value of ot == 9\n    define on: Optional<Int> as byte_of_char(\"\\n\")\n    assert on is not nothing\n    assert value of on == 10\n    define ocr: Optional<Int> as byte_of_char(\"\\r\")\n    assert ocr is not nothing\n    assert value of ocr == 13\n    define oa: Optional<Int> as byte_of_char(\"a\")\n    assert oa is not nothing\n    assert value of oa == 97\n    define otile: Optional<String> as char_of_byte(126)\n    assert otile is not nothing\n    assert value of otile == \"~\"\n    define odel: Optional<String> as char_of_byte(127)\n    assert odel is nothing\n    define ohi: Optional<Int> as byte_of_char(character of 200)\n    assert ohi is nothing\ntest control_chars_roundtrip:\n    define s: String as \"\\t\\n\\rab\\r\\n\"\n    define got: Optional<List<CodeEntry>> as codes_for(s)\n    assert got is not nothing\n    define list t as value of got\n    define b: Optional<String> as encode_bits(s, t)\n    assert b is not nothing\n    define d: Optional<String> as decode_bits(value of b, t)\n    assert d is not nothing\n    assert value of d == s\ntest unsupported_char_detected:\n    define got: Optional<List<CodeEntry>> as codes_for(\"h\\u00e9llo\")\n    assert got is nothing",
+      "canonical_meme": "use ../../huffcore\ntest abracadabra_table_exact:\n    define got: Optional<List<CodeEntry>> as codes_for(\"abracadabra\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 5\n    define e0: CodeEntry as t[0]\n    assert e0.ch == 97\n    assert e0.code == \"0\"\n    define e1: CodeEntry as t[1]\n    assert e1.ch == 114\n    assert e1.code == \"10\"\n    define e2: CodeEntry as t[2]\n    assert e2.ch == 98\n    assert e2.code == \"110\"\n    define e3: CodeEntry as t[3]\n    assert e3.ch == 99\n    assert e3.code == \"1110\"\n    define e4: CodeEntry as t[4]\n    assert e4.ch == 100\n    assert e4.code == \"1111\"\ntest abracadabra_bits_exact:\n    define b: Optional<String> as bits_for(\"abracadabra\")\n    assert b is not nothing\n    define bits: String as value of b\n    assert bits == \"01101001110011110110100\"\ntest aaa_single_code_zero:\n    define got: Optional<List<CodeEntry>> as codes_for(\"aaa\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 1\n    define e: CodeEntry as t[0]\n    assert e.ch == 97\n    assert e.code == \"0\"\n    define b: Optional<String> as bits_for(\"aaa\")\n    assert b is not nothing\n    assert value of b == \"000\"\ntest empty_text:\n    define got: Optional<List<CodeEntry>> as codes_for(\"\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 0\n    define b: Optional<String> as bits_for(\"\")\n    assert b is not nothing\n    assert value of b == \"\"\n    define d: Optional<String> as decode_bits(\"\", t)\n    assert d is not nothing\n    assert value of d == \"\"\ntest ab_table_and_bits:\n    define got: Optional<List<CodeEntry>> as codes_for(\"ab\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 2\n    define e0: CodeEntry as t[0]\n    assert e0.ch == 97\n    assert e0.code == \"0\"\n    define e1: CodeEntry as t[1]\n    assert e1.ch == 98\n    assert e1.code == \"1\"\n    define b: Optional<String> as bits_for(\"ab\")\n    assert b is not nothing\n    assert value of b == \"01\"\ntest single_char_x:\n    define got: Optional<List<CodeEntry>> as codes_for(\"x\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 1\n    define e: CodeEntry as t[0]\n    assert e.ch == 120\n    assert e.code == \"0\"\n    define b: Optional<String> as bits_for(\"x\")\n    assert b is not nothing\n    assert value of b == \"0\"\ntest roundtrip_samples:\n    define list samples as [\"\", \"x\", \"aaa\", \"ab\", \"abracadabra\", \"the quick brown fox jumps over the lazy dog\", \"abcdefghijklmnopqrstuvwxyz0123456789\"]\n    for each s in samples:\n        define got: Optional<List<CodeEntry>> as codes_for(s)\n        assert got is not nothing\n        define list t as value of got\n        define b: Optional<String> as encode_bits(s, t)\n        assert b is not nothing\n        define bits: String as value of b\n        define d: Optional<String> as decode_bits(bits, t)\n        assert d is not nothing\n        assert value of d == s\ntest pangram_canonical_order:\n    define got: Optional<List<CodeEntry>> as codes_for(\"the quick brown fox jumps over the lazy dog\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 27\n    define e0: CodeEntry as t[0]\n    assert e0.ch == 32\n    assert e0.code == \"110\"\n    define e1: CodeEntry as t[1]\n    assert e1.ch == 111\n    assert e1.code == \"001\"\n    for i from 1 to length of t - 1:\n        define prev: CodeEntry as t[i - 1]\n        define cur: CodeEntry as t[i]\n        assert length of string prev.code < length of string cur.code or length of string prev.code == length of string cur.code and prev.ch < cur.ch\ntest pangram_bits_exact:\n    define b: Optional<String> as bits_for(\"the quick brown fox jumps over the lazy dog\")\n    assert b is not nothing\n    assert value of b == \"011011101101011000011011111110010111011111011010110101000011000000001110111000001100011101111010111000000001001010110001010111010010011001101110110101101111111011001001110010110101111001111001\"\ntest digits_table_and_bits:\n    define got: Optional<List<CodeEntry>> as codes_for(\"abcdefghijklmnopqrstuvwxyz0123456789\")\n    assert got is not nothing\n    define list t as value of got\n    assert length of t == 36\n    define e0: CodeEntry as t[0]\n    assert e0.ch == 56\n    assert e0.code == \"00000\"\n    define elast: CodeEntry as t[length of t - 1]\n    assert elast.ch == 55\n    assert elast.code == \"111111\"\n    for i from 1 to length of t - 1:\n        define prev: CodeEntry as t[i - 1]\n        define cur: CodeEntry as t[i]\n        assert length of string prev.code < length of string cur.code or length of string prev.code == length of string cur.code and prev.ch < cur.ch\n    define b: Optional<String> as bits_for(\"abcdefghijklmnopqrstuvwxyz0123456789\")\n    assert b is not nothing\n    assert value of b == \"00010000110010000101001100011101000010010101001011011000110101110011111000010001100101001110100101011011010111110001100111010110111110001110011110101110111111001111011111101111110000000001\"\ntest decode_truncated_bits_fails:\n    define list tbl as [CodeEntry(ch=97, code=\"00\"), CodeEntry(ch=98, code=\"11\")]\n    define r: Optional<String> as decode_bits(\"0\", tbl)\n    assert r is nothing\ntest decode_bad_bit_char_fails:\n    define list tbl as [CodeEntry(ch=97, code=\"00\"), CodeEntry(ch=98, code=\"11\")]\n    define r: Optional<String> as decode_bits(\"02\", tbl)\n    assert r is nothing\ntest decode_empty_table_nonempty_bits_fails:\n    define list tbl as empty List<CodeEntry>\n    define r: Optional<String> as decode_bits(\"0\", tbl)\n    assert r is nothing\ntest decode_unknown_byte_rejected:\n    define list tbl as [CodeEntry(ch=200, code=\"0\")]\n    define r: Optional<String> as decode_bits(\"0\", tbl)\n    assert r is nothing\ntest decode_duplicate_codes_rejected:\n    define list tbl as [CodeEntry(ch=97, code=\"0\"), CodeEntry(ch=98, code=\"0\")]\n    define r: Optional<String> as decode_bits(\"00\", tbl)\n    assert r is nothing\ntest decode_prefix_conflict_rejected:\n    define list tbl as [CodeEntry(ch=97, code=\"0\"), CodeEntry(ch=98, code=\"00\")]\n    define r: Optional<String> as decode_bits(\"00\", tbl)\n    assert r is nothing\ntest char_code_conversions:\n    define ot: Optional<Int> as byte_of_char(\"\\t\")\n    assert ot is not nothing\n    assert value of ot == 9\n    define on: Optional<Int> as byte_of_char(\"\\n\")\n    assert on is not nothing\n    assert value of on == 10\n    define ocr: Optional<Int> as byte_of_char(\"\\r\")\n    assert ocr is not nothing\n    assert value of ocr == 13\n    define oa: Optional<Int> as byte_of_char(\"a\")\n    assert oa is not nothing\n    assert value of oa == 97\n    define otile: Optional<String> as char_of_byte(126)\n    assert otile is not nothing\n    assert value of otile == \"~\"\n    define odel: Optional<String> as char_of_byte(127)\n    assert odel is nothing\n    define ohi: Optional<Int> as byte_of_char(character of 200)\n    assert ohi is nothing\ntest control_chars_roundtrip:\n    define s: String as \"\\t\\n\\rab\\r\\n\"\n    define got: Optional<List<CodeEntry>> as codes_for(s)\n    assert got is not nothing\n    define list t as value of got\n    define b: Optional<String> as encode_bits(s, t)\n    assert b is not nothing\n    define d: Optional<String> as decode_bits(value of b, t)\n    assert d is not nothing\n    assert value of d == s\ntest unsupported_char_detected:\n    define got: Optional<List<CodeEntry>> as codes_for(\"h\\u00e9llo\")\n    assert got is nothing\ntest security_malformed_codebook_limits_rejected:\n    define list big_tbl as empty List<CodeEntry>\n    for k from 0 to 98:\n        append CodeEntry(ch=97, code=\"0\") to big_tbl\n    assert decode_bits(\"0\", big_tbl) is nothing\n    define list dup_ch_tbl as [CodeEntry(ch=97, code=\"0\"), CodeEntry(ch=97, code=\"1\")]\n    assert decode_bits(\"0\", dup_ch_tbl) is nothing\n    define list bad_bit_tbl as [CodeEntry(ch=97, code=\"0x\")]\n    assert decode_bits(\"0x\", bad_bit_tbl) is nothing\n    define long_code: String as \"\"\n    for k from 1 to 99:\n        set long_code to long_code + \"0\"\n    assert decode_bits(long_code, [CodeEntry(ch=97, code=long_code)]) is nothing\n    assert decode_bits(\"000000000000000\", [CodeEntry(ch=97, code=\"1\")]) is nothing",
       "ir": {
         "statements": [
           {
@@ -6612,6 +6976,370 @@
               }
             ],
             "source_line": 200
+          },
+          {
+            "op": "test_block_stmt",
+            "name": "security_malformed_codebook_limits_rejected",
+            "body": [
+              {
+                "op": "var_decl",
+                "name": "big_tbl",
+                "var_type": "List<CodeEntry>",
+                "value": {
+                  "expr_type": "list_literal",
+                  "elements": [],
+                  "element_type": "CodeEntry"
+                },
+                "source_line": 205
+              },
+              {
+                "op": "for_range",
+                "loop_var": "k",
+                "start": {
+                  "expr_type": "literal",
+                  "value": 0,
+                  "data_type": "Int"
+                },
+                "end": {
+                  "expr_type": "literal",
+                  "value": 98,
+                  "data_type": "Int"
+                },
+                "body": [
+                  {
+                    "op": "list_append",
+                    "target": "big_tbl",
+                    "value": {
+                      "expr_type": "record_literal",
+                      "record_name": "CodeEntry",
+                      "fields": [
+                        {
+                          "name": "ch",
+                          "value": {
+                            "expr_type": "literal",
+                            "value": 97,
+                            "data_type": "Int"
+                          }
+                        },
+                        {
+                          "name": "code",
+                          "value": {
+                            "expr_type": "literal",
+                            "value": "0",
+                            "data_type": "String"
+                          }
+                        }
+                      ]
+                    },
+                    "source_line": 207
+                  }
+                ],
+                "source_line": 206
+              },
+              {
+                "op": "assert_stmt",
+                "condition": {
+                  "expr_type": "optional_is_nothing",
+                  "target": {
+                    "expr_type": "call",
+                    "func_name": "decode_bits",
+                    "args": [
+                      {
+                        "expr_type": "literal",
+                        "value": "0",
+                        "data_type": "String"
+                      },
+                      {
+                        "expr_type": "var_ref",
+                        "name": "big_tbl"
+                      }
+                    ]
+                  },
+                  "negated": false
+                },
+                "source_line": 208,
+                "source_text": "decode_bits(\"0\", big_tbl) is nothing"
+              },
+              {
+                "op": "var_decl",
+                "name": "dup_ch_tbl",
+                "var_type": "List<CodeEntry>",
+                "value": {
+                  "expr_type": "list_literal",
+                  "elements": [
+                    {
+                      "expr_type": "record_literal",
+                      "record_name": "CodeEntry",
+                      "fields": [
+                        {
+                          "name": "ch",
+                          "value": {
+                            "expr_type": "literal",
+                            "value": 97,
+                            "data_type": "Int"
+                          }
+                        },
+                        {
+                          "name": "code",
+                          "value": {
+                            "expr_type": "literal",
+                            "value": "0",
+                            "data_type": "String"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "expr_type": "record_literal",
+                      "record_name": "CodeEntry",
+                      "fields": [
+                        {
+                          "name": "ch",
+                          "value": {
+                            "expr_type": "literal",
+                            "value": 97,
+                            "data_type": "Int"
+                          }
+                        },
+                        {
+                          "name": "code",
+                          "value": {
+                            "expr_type": "literal",
+                            "value": "1",
+                            "data_type": "String"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "element_type": "CodeEntry"
+                },
+                "source_line": 210
+              },
+              {
+                "op": "assert_stmt",
+                "condition": {
+                  "expr_type": "optional_is_nothing",
+                  "target": {
+                    "expr_type": "call",
+                    "func_name": "decode_bits",
+                    "args": [
+                      {
+                        "expr_type": "literal",
+                        "value": "0",
+                        "data_type": "String"
+                      },
+                      {
+                        "expr_type": "var_ref",
+                        "name": "dup_ch_tbl"
+                      }
+                    ]
+                  },
+                  "negated": false
+                },
+                "source_line": 211,
+                "source_text": "decode_bits(\"0\", dup_ch_tbl) is nothing"
+              },
+              {
+                "op": "var_decl",
+                "name": "bad_bit_tbl",
+                "var_type": "List<CodeEntry>",
+                "value": {
+                  "expr_type": "list_literal",
+                  "elements": [
+                    {
+                      "expr_type": "record_literal",
+                      "record_name": "CodeEntry",
+                      "fields": [
+                        {
+                          "name": "ch",
+                          "value": {
+                            "expr_type": "literal",
+                            "value": 97,
+                            "data_type": "Int"
+                          }
+                        },
+                        {
+                          "name": "code",
+                          "value": {
+                            "expr_type": "literal",
+                            "value": "0x",
+                            "data_type": "String"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "element_type": "CodeEntry"
+                },
+                "source_line": 213
+              },
+              {
+                "op": "assert_stmt",
+                "condition": {
+                  "expr_type": "optional_is_nothing",
+                  "target": {
+                    "expr_type": "call",
+                    "func_name": "decode_bits",
+                    "args": [
+                      {
+                        "expr_type": "literal",
+                        "value": "0x",
+                        "data_type": "String"
+                      },
+                      {
+                        "expr_type": "var_ref",
+                        "name": "bad_bit_tbl"
+                      }
+                    ]
+                  },
+                  "negated": false
+                },
+                "source_line": 214,
+                "source_text": "decode_bits(\"0x\", bad_bit_tbl) is nothing"
+              },
+              {
+                "op": "var_decl",
+                "name": "long_code",
+                "var_type": "String",
+                "value": {
+                  "expr_type": "literal",
+                  "value": "",
+                  "data_type": "String"
+                },
+                "source_line": 216
+              },
+              {
+                "op": "for_range",
+                "loop_var": "k",
+                "start": {
+                  "expr_type": "literal",
+                  "value": 1,
+                  "data_type": "Int"
+                },
+                "end": {
+                  "expr_type": "literal",
+                  "value": 99,
+                  "data_type": "Int"
+                },
+                "body": [
+                  {
+                    "op": "assign",
+                    "name": "long_code",
+                    "value": {
+                      "expr_type": "binary_op",
+                      "op": "+",
+                      "left": {
+                        "expr_type": "var_ref",
+                        "name": "long_code"
+                      },
+                      "right": {
+                        "expr_type": "literal",
+                        "value": "0",
+                        "data_type": "String"
+                      }
+                    },
+                    "source_line": 218
+                  }
+                ],
+                "source_line": 217
+              },
+              {
+                "op": "assert_stmt",
+                "condition": {
+                  "expr_type": "optional_is_nothing",
+                  "target": {
+                    "expr_type": "call",
+                    "func_name": "decode_bits",
+                    "args": [
+                      {
+                        "expr_type": "var_ref",
+                        "name": "long_code"
+                      },
+                      {
+                        "expr_type": "list_literal",
+                        "elements": [
+                          {
+                            "expr_type": "record_literal",
+                            "record_name": "CodeEntry",
+                            "fields": [
+                              {
+                                "name": "ch",
+                                "value": {
+                                  "expr_type": "literal",
+                                  "value": 97,
+                                  "data_type": "Int"
+                                }
+                              },
+                              {
+                                "name": "code",
+                                "value": {
+                                  "expr_type": "var_ref",
+                                  "name": "long_code"
+                                }
+                              }
+                            ]
+                          }
+                        ],
+                        "element_type": "CodeEntry"
+                      }
+                    ]
+                  },
+                  "negated": false
+                },
+                "source_line": 219,
+                "source_text": "decode_bits(long_code, [CodeEntry(ch=97, code=long_code)]) is nothing"
+              },
+              {
+                "op": "assert_stmt",
+                "condition": {
+                  "expr_type": "optional_is_nothing",
+                  "target": {
+                    "expr_type": "call",
+                    "func_name": "decode_bits",
+                    "args": [
+                      {
+                        "expr_type": "literal",
+                        "value": "000000000000000",
+                        "data_type": "String"
+                      },
+                      {
+                        "expr_type": "list_literal",
+                        "elements": [
+                          {
+                            "expr_type": "record_literal",
+                            "record_name": "CodeEntry",
+                            "fields": [
+                              {
+                                "name": "ch",
+                                "value": {
+                                  "expr_type": "literal",
+                                  "value": 97,
+                                  "data_type": "Int"
+                                }
+                              },
+                              {
+                                "name": "code",
+                                "value": {
+                                  "expr_type": "literal",
+                                  "value": "1",
+                                  "data_type": "String"
+                                }
+                              }
+                            ]
+                          }
+                        ],
+                        "element_type": "CodeEntry"
+                      }
+                    ]
+                  },
+                  "negated": false
+                },
+                "source_line": 221,
+                "source_text": "decode_bits(\"000000000000000\", [CodeEntry(ch=97, code=\"1\")]) is nothing"
+              }
+            ],
+            "source_line": 204
           }
         ],
         "imported_definitions": [
@@ -9105,6 +9833,36 @@
             "return_type": "Optional<String>",
             "body": [
               {
+                "op": "if_stmt",
+                "condition": {
+                  "expr_type": "binary_op",
+                  "op": ">",
+                  "left": {
+                    "expr_type": "list_length",
+                    "target": {
+                      "expr_type": "var_ref",
+                      "name": "table"
+                    }
+                  },
+                  "right": {
+                    "expr_type": "literal",
+                    "value": 98,
+                    "data_type": "Int"
+                  }
+                },
+                "then_body": [
+                  {
+                    "op": "return_stmt",
+                    "value": {
+                      "expr_type": "optional_none"
+                    },
+                    "source_line": 185
+                  }
+                ],
+                "else_body": [],
+                "source_line": 184
+              },
+              {
                 "op": "var_decl",
                 "name": "code_to_ch",
                 "var_type": "Map<String, Int>",
@@ -9114,7 +9872,28 @@
                   "value_type": "Int",
                   "entries": []
                 },
-                "source_line": 184
+                "source_line": 186
+              },
+              {
+                "op": "var_decl",
+                "name": "seen_ch",
+                "var_type": "Set<Int>",
+                "value": {
+                  "expr_type": "empty_set",
+                  "element_type": "Int"
+                },
+                "source_line": 187
+              },
+              {
+                "op": "var_decl",
+                "name": "max_code_len",
+                "var_type": "Int",
+                "value": {
+                  "expr_type": "literal",
+                  "value": 0,
+                  "data_type": "Int"
+                },
+                "source_line": 188
               },
               {
                 "op": "for_each",
@@ -9129,23 +9908,50 @@
                   {
                     "op": "if_stmt",
                     "condition": {
-                      "expr_type": "binary_op",
-                      "op": "==",
-                      "left": {
-                        "expr_type": "string_length",
-                        "target": {
-                          "expr_type": "record_field",
-                          "target": {
-                            "expr_type": "var_ref",
-                            "name": "e"
-                          },
-                          "field_name": "code"
-                        }
+                      "expr_type": "optional_is_nothing",
+                      "target": {
+                        "expr_type": "call",
+                        "func_name": "char_of_byte",
+                        "args": [
+                          {
+                            "expr_type": "record_field",
+                            "target": {
+                              "expr_type": "var_ref",
+                              "name": "e"
+                            },
+                            "field_name": "ch"
+                          }
+                        ]
                       },
-                      "right": {
-                        "expr_type": "literal",
-                        "value": 0,
-                        "data_type": "Int"
+                      "negated": false
+                    },
+                    "then_body": [
+                      {
+                        "op": "return_stmt",
+                        "value": {
+                          "expr_type": "optional_none"
+                        },
+                        "source_line": 191
+                      }
+                    ],
+                    "else_body": [],
+                    "source_line": 190
+                  },
+                  {
+                    "op": "if_stmt",
+                    "condition": {
+                      "expr_type": "set_contains",
+                      "target": {
+                        "expr_type": "var_ref",
+                        "name": "seen_ch"
+                      },
+                      "value": {
+                        "expr_type": "record_field",
+                        "target": {
+                          "expr_type": "var_ref",
+                          "name": "e"
+                        },
+                        "field_name": "ch"
                       }
                     },
                     "then_body": [
@@ -9154,11 +9960,175 @@
                         "value": {
                           "expr_type": "optional_none"
                         },
-                        "source_line": 187
+                        "source_line": 193
                       }
                     ],
                     "else_body": [],
-                    "source_line": 186
+                    "source_line": 192
+                  },
+                  {
+                    "op": "set_add",
+                    "target": "seen_ch",
+                    "value": {
+                      "expr_type": "record_field",
+                      "target": {
+                        "expr_type": "var_ref",
+                        "name": "e"
+                      },
+                      "field_name": "ch"
+                    },
+                    "source_line": 194
+                  },
+                  {
+                    "op": "var_decl",
+                    "name": "clen",
+                    "var_type": "Int",
+                    "value": {
+                      "expr_type": "string_length",
+                      "target": {
+                        "expr_type": "record_field",
+                        "target": {
+                          "expr_type": "var_ref",
+                          "name": "e"
+                        },
+                        "field_name": "code"
+                      }
+                    },
+                    "source_line": 195
+                  },
+                  {
+                    "op": "if_stmt",
+                    "condition": {
+                      "expr_type": "binary_op",
+                      "op": "or",
+                      "left": {
+                        "expr_type": "binary_op",
+                        "op": "==",
+                        "left": {
+                          "expr_type": "var_ref",
+                          "name": "clen"
+                        },
+                        "right": {
+                          "expr_type": "literal",
+                          "value": 0,
+                          "data_type": "Int"
+                        }
+                      },
+                      "right": {
+                        "expr_type": "binary_op",
+                        "op": ">",
+                        "left": {
+                          "expr_type": "var_ref",
+                          "name": "clen"
+                        },
+                        "right": {
+                          "expr_type": "literal",
+                          "value": 98,
+                          "data_type": "Int"
+                        }
+                      }
+                    },
+                    "then_body": [
+                      {
+                        "op": "return_stmt",
+                        "value": {
+                          "expr_type": "optional_none"
+                        },
+                        "source_line": 197
+                      }
+                    ],
+                    "else_body": [],
+                    "source_line": 196
+                  },
+                  {
+                    "op": "for_range",
+                    "loop_var": "k",
+                    "start": {
+                      "expr_type": "literal",
+                      "value": 0,
+                      "data_type": "Int"
+                    },
+                    "end": {
+                      "expr_type": "binary_op",
+                      "op": "-",
+                      "left": {
+                        "expr_type": "var_ref",
+                        "name": "clen"
+                      },
+                      "right": {
+                        "expr_type": "literal",
+                        "value": 1,
+                        "data_type": "Int"
+                      }
+                    },
+                    "body": [
+                      {
+                        "op": "var_decl",
+                        "name": "bc",
+                        "var_type": "String",
+                        "value": {
+                          "expr_type": "string_char_at",
+                          "target": {
+                            "expr_type": "record_field",
+                            "target": {
+                              "expr_type": "var_ref",
+                              "name": "e"
+                            },
+                            "field_name": "code"
+                          },
+                          "index": {
+                            "expr_type": "var_ref",
+                            "name": "k"
+                          }
+                        },
+                        "source_line": 199
+                      },
+                      {
+                        "op": "if_stmt",
+                        "condition": {
+                          "expr_type": "binary_op",
+                          "op": "and",
+                          "left": {
+                            "expr_type": "binary_op",
+                            "op": "!=",
+                            "left": {
+                              "expr_type": "var_ref",
+                              "name": "bc"
+                            },
+                            "right": {
+                              "expr_type": "literal",
+                              "value": "0",
+                              "data_type": "String"
+                            }
+                          },
+                          "right": {
+                            "expr_type": "binary_op",
+                            "op": "!=",
+                            "left": {
+                              "expr_type": "var_ref",
+                              "name": "bc"
+                            },
+                            "right": {
+                              "expr_type": "literal",
+                              "value": "1",
+                              "data_type": "String"
+                            }
+                          }
+                        },
+                        "then_body": [
+                          {
+                            "op": "return_stmt",
+                            "value": {
+                              "expr_type": "optional_none"
+                            },
+                            "source_line": 201
+                          }
+                        ],
+                        "else_body": [],
+                        "source_line": 200
+                      }
+                    ],
+                    "source_line": 198
                   },
                   {
                     "op": "if_stmt",
@@ -9183,11 +10153,11 @@
                         "value": {
                           "expr_type": "optional_none"
                         },
-                        "source_line": 189
+                        "source_line": 203
                       }
                     ],
                     "else_body": [],
-                    "source_line": 188
+                    "source_line": 202
                   },
                   {
                     "op": "map_set",
@@ -9208,10 +10178,38 @@
                       },
                       "field_name": "ch"
                     },
-                    "source_line": 190
+                    "source_line": 204
+                  },
+                  {
+                    "op": "if_stmt",
+                    "condition": {
+                      "expr_type": "binary_op",
+                      "op": ">",
+                      "left": {
+                        "expr_type": "var_ref",
+                        "name": "clen"
+                      },
+                      "right": {
+                        "expr_type": "var_ref",
+                        "name": "max_code_len"
+                      }
+                    },
+                    "then_body": [
+                      {
+                        "op": "assign",
+                        "name": "max_code_len",
+                        "value": {
+                          "expr_type": "var_ref",
+                          "name": "clen"
+                        },
+                        "source_line": 206
+                      }
+                    ],
+                    "else_body": [],
+                    "source_line": 205
                   }
                 ],
-                "source_line": 185
+                "source_line": 189
               },
               {
                 "op": "for_each",
@@ -9293,7 +10291,7 @@
                                 }
                               }
                             },
-                            "source_line": 197
+                            "source_line": 213
                           },
                           {
                             "op": "if_stmt",
@@ -9319,32 +10317,32 @@
                                 "value": {
                                   "expr_type": "optional_none"
                                 },
-                                "source_line": 199
+                                "source_line": 215
                               }
                             ],
                             "else_body": [],
-                            "source_line": 198
+                            "source_line": 214
                           }
                         ],
                         "else_body": [],
-                        "source_line": 196
+                        "source_line": 212
                       }
                     ],
-                    "source_line": 195
+                    "source_line": 211
                   }
                 ],
-                "source_line": 194
+                "source_line": 210
               },
               {
                 "op": "var_decl",
-                "name": "out",
-                "var_type": "String",
+                "name": "out_parts",
+                "var_type": "List<String>",
                 "value": {
-                  "expr_type": "literal",
-                  "value": "",
-                  "data_type": "String"
+                  "expr_type": "list_literal",
+                  "elements": [],
+                  "element_type": "String"
                 },
-                "source_line": 200
+                "source_line": 216
               },
               {
                 "op": "var_decl",
@@ -9355,7 +10353,7 @@
                   "value": "",
                   "data_type": "String"
                 },
-                "source_line": 201
+                "source_line": 217
               },
               {
                 "op": "var_decl",
@@ -9366,7 +10364,7 @@
                   "value": 0,
                   "data_type": "Int"
                 },
-                "source_line": 202
+                "source_line": 218
               },
               {
                 "op": "while_loop",
@@ -9401,7 +10399,7 @@
                         "name": "i"
                       }
                     },
-                    "source_line": 204
+                    "source_line": 220
                   },
                   {
                     "op": "if_stmt",
@@ -9441,11 +10439,11 @@
                         "value": {
                           "expr_type": "optional_none"
                         },
-                        "source_line": 206
+                        "source_line": 222
                       }
                     ],
                     "else_body": [],
-                    "source_line": 205
+                    "source_line": 221
                   },
                   {
                     "op": "assign",
@@ -9462,7 +10460,36 @@
                         "name": "c"
                       }
                     },
-                    "source_line": 207
+                    "source_line": 223
+                  },
+                  {
+                    "op": "if_stmt",
+                    "condition": {
+                      "expr_type": "binary_op",
+                      "op": ">",
+                      "left": {
+                        "expr_type": "string_length",
+                        "target": {
+                          "expr_type": "var_ref",
+                          "name": "acc"
+                        }
+                      },
+                      "right": {
+                        "expr_type": "var_ref",
+                        "name": "max_code_len"
+                      }
+                    },
+                    "then_body": [
+                      {
+                        "op": "return_stmt",
+                        "value": {
+                          "expr_type": "optional_none"
+                        },
+                        "source_line": 225
+                      }
+                    ],
+                    "else_body": [],
+                    "source_line": 224
                   },
                   {
                     "op": "if_stmt",
@@ -9494,7 +10521,7 @@
                           },
                           "default_val": null
                         },
-                        "source_line": 209
+                        "source_line": 227
                       },
                       {
                         "op": "var_decl",
@@ -9510,7 +10537,7 @@
                             }
                           ]
                         },
-                        "source_line": 210
+                        "source_line": 228
                       },
                       {
                         "op": "if_stmt",
@@ -9528,31 +10555,23 @@
                             "value": {
                               "expr_type": "optional_none"
                             },
-                            "source_line": 212
+                            "source_line": 230
                           }
                         ],
                         "else_body": [],
-                        "source_line": 211
+                        "source_line": 229
                       },
                       {
-                        "op": "assign",
-                        "name": "out",
+                        "op": "list_append",
+                        "target": "out_parts",
                         "value": {
-                          "expr_type": "binary_op",
-                          "op": "+",
-                          "left": {
+                          "expr_type": "optional_unwrap",
+                          "target": {
                             "expr_type": "var_ref",
-                            "name": "out"
-                          },
-                          "right": {
-                            "expr_type": "optional_unwrap",
-                            "target": {
-                              "expr_type": "var_ref",
-                              "name": "oc"
-                            }
+                            "name": "oc"
                           }
                         },
-                        "source_line": 213
+                        "source_line": 231
                       },
                       {
                         "op": "assign",
@@ -9562,11 +10581,11 @@
                           "value": "",
                           "data_type": "String"
                         },
-                        "source_line": 214
+                        "source_line": 232
                       }
                     ],
                     "else_body": [],
-                    "source_line": 208
+                    "source_line": 226
                   },
                   {
                     "op": "compound_assign",
@@ -9577,10 +10596,10 @@
                       "value": 1,
                       "data_type": "Int"
                     },
-                    "source_line": 215
+                    "source_line": 233
                   }
                 ],
-                "source_line": 203
+                "source_line": 219
               },
               {
                 "op": "if_stmt",
@@ -9606,22 +10625,30 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 217
+                    "source_line": 235
                   }
                 ],
                 "else_body": [],
-                "source_line": 216
+                "source_line": 234
               },
               {
                 "op": "return_stmt",
                 "value": {
                   "expr_type": "optional_wrap",
                   "value": {
-                    "expr_type": "var_ref",
-                    "name": "out"
+                    "expr_type": "string_join",
+                    "items": {
+                      "expr_type": "var_ref",
+                      "name": "out_parts"
+                    },
+                    "separator": {
+                      "expr_type": "literal",
+                      "value": "",
+                      "data_type": "String"
+                    }
                   }
                 },
-                "source_line": 218
+                "source_line": 236
               }
             ],
             "source_line": 183
@@ -9651,7 +10678,7 @@
                     }
                   ]
                 },
-                "source_line": 221
+                "source_line": 239
               },
               {
                 "op": "if_stmt",
@@ -9669,11 +10696,11 @@
                     "value": {
                       "expr_type": "optional_none"
                     },
-                    "source_line": 223
+                    "source_line": 241
                   }
                 ],
                 "else_body": [],
-                "source_line": 222
+                "source_line": 240
               },
               {
                 "op": "var_decl",
@@ -9686,7 +10713,7 @@
                     "name": "got"
                   }
                 },
-                "source_line": 224
+                "source_line": 242
               },
               {
                 "op": "return_stmt",
@@ -9704,18 +10731,18 @@
                     }
                   ]
                 },
-                "source_line": 225
+                "source_line": 243
               }
             ],
-            "source_line": 220
+            "source_line": 238
           }
         ],
         "module_files": {
-          "huffcore.meme": "c0c20f19bbc4456a1d6368378574d4dc0c06a41ff257d36c054dc04a14533bf6"
+          "huffcore.meme": "a134167f10e57c22eb1ad92f6c40b643b8012d68743c251d4e549fe2dc67124e"
         }
       },
       "module_files": {
-        "huffcore.meme": "c0c20f19bbc4456a1d6368378574d4dc0c06a41ff257d36c054dc04a14533bf6"
+        "huffcore.meme": "a134167f10e57c22eb1ad92f6c40b643b8012d68743c251d4e549fe2dc67124e"
       }
     }
   }

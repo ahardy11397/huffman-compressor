@@ -84,7 +84,12 @@ function length_from_json(doc: String) -> Optional<Int>:
         if c < "0" or c > "9":
             return nothing
         add 1 to i
-    return optional (integer value of num)
+    if length of string num > 18:
+        return nothing
+    define parsed: Int as integer value of num or else -1
+    if parsed < 0:
+        return nothing
+    return optional parsed
 
 function ratio_from_text(doc: String, scratch: String) -> Optional<Float>:
     write file scratch with doc
